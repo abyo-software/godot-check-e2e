@@ -91,7 +91,16 @@ jobs:
           use-dotnet: false
           include-templates: false
       - name: test/ci_check.mjs
-        run: node test/ci_check.mjs "$(command -v godot)"
+        # On Windows setup-godot's `godot` has no .exe, which Node cannot start:
+        # give the tests a godot.exe link to it (the Action test then runs
+        # run.sh with the name without .exe, as on the runner).
+        run: |
+          godot="$(command -v godot)"
+          if [ "$RUNNER_OS" = "Windows" ]; then
+            ln "$godot" "$RUNNER_TEMP/godot.exe" 2> /dev/null || cp "$godot" "$RUNNER_TEMP/godot.exe"
+            godot="$RUNNER_TEMP/godot.exe"
+          fi
+          node test/ci_check.mjs "$godot"
 
   gdunit4:
     runs-on: ubuntu-latest
