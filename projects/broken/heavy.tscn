@@ -1,0 +1,63 @@
+[gd_scene format=3]
+
+[node name="Heavy" type="Node"]
+
+[node name="N0" type="Node" parent="."]
+
+[node name="N1" type="Node" parent="."]
+
+[node name="N2" type="Node" parent="."]
+
+[node name="N3" type="Node" parent="."]
+
+[node name="N4" type="Node" parent="."]
+
+[node name="N5" type="Node" parent="."]
+
+[node name="N6" type="Node" parent="."]
+
+[node name="N7" type="Node" parent="."]
+
+[node name="N8" type="Node" parent="."]
+
+[node name="N9" type="Node" parent="."]
+
+[node name="N10" type="Node" parent="."]
+
+[node name="N11" type="Node" parent="."]
+
+[node name="N12" type="Node" parent="."]
+
+[node name="N13" type="Node" parent="."]
+
+[node name="N14" type="Node" parent="."]
+
+[node name="N15" type="Node" parent="."]
+
+[node name="N16" type="Node" parent="."]
+
+[node name="N17" type="Node" parent="."]
+
+[node name="N18" type="Node" parent="."]
+
+[node name="N19" type="Node" parent="."]
+
+[node name="N20" type="Node" parent="."]
+
+[node name="N21" type="Node" parent="."]
+
+[node name="N22" type="Node" parent="."]
+
+[node name="N23" type="Node" parent="."]
+
+[node name="N24" type="Node" parent="."]
+
+[node name="N25" type="Node" parent="."]
+
+[node name="N26" type="Node" parent="."]
+
+[node name="N27" type="Node" parent="."]
+
+[node name="N28" type="Node" parent="."]
+
+[node name="N29" type="Node" parent="."]

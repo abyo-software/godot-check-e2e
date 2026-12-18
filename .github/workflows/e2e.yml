@@ -1,0 +1,108 @@
+# End-to-end test of youichi-uda/godot-check on GitHub's runners.
+#
+# check: the Action on sample projects (broken on purpose, every check off,
+#        sound, gdUnit4); verify.mjs says whether each found what it should.
+# suite: the godot-check repository's own tests (test/ci_check.mjs).
+# gdunit4: gdUnit4's own Action on the gdUnit4 sample, as godot-check's README
+#        recommends next to it.
+name: e2e
+on:
+  push:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: e2e
+  cancel-in-progress: true
+
+jobs:
+  check:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: "godot-check: broken on purpose"
+        id: broken
+        continue-on-error: true
+        uses: youichi-uda/godot-check@main
+        with:
+          project: projects/broken
+          godot-version: 4.8.0
+      - name: "verify: broken"
+        run: node verify.mjs broken "${{ steps.broken.outputs.json }}" "${{ steps.broken.outcome }}"
+
+      - name: "godot-check: every check off (config input)"
+        id: off
+        continue-on-error: true
+        uses: youichi-uda/godot-check@main
+        with:
+          project: projects/broken
+          godot-version: ""   # installed by the first step
+          config: res://godot-check-off.cfg
+      - name: "verify: off"
+        run: node verify.mjs off "${{ steps.off.outputs.json }}" "${{ steps.off.outcome }}"
+
+      - name: "godot-check: sound project with GUT"
+        id: sound
+        continue-on-error: true
+        uses: youichi-uda/godot-check@main
+        with:
+          project: projects/sound
+          godot-version: ""
+      - name: "verify: sound"
+        run: node verify.mjs sound "${{ steps.sound.outputs.json }}" "${{ steps.sound.outcome }}"
+
+      - name: "godot-check: gdUnit4 project"
+        id: gdunit
+        continue-on-error: true
+        uses: youichi-uda/godot-check@main
+        with:
+          project: projects/gdunit
+          godot-version: ""
+      - name: "verify: gdunit"
+        run: node verify.mjs gdunit "${{ steps.gdunit.outputs.json }}" "${{ steps.gdunit.outcome }}"
+
+  suite:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: youichi-uda/godot-check
+          ref: main
+      - uses: chickensoft-games/setup-godot@v2
+        with:
+          version: 4.8.0
+          use-dotnet: false
+          include-templates: false
+      - name: test/ci_check.mjs
+        run: node test/ci_check.mjs "$(command -v godot)"
+
+  gdunit4:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: MikeSchulze/gdUnit4-action@v1.4.3
+        with:
+          godot-version: "4.8"
+          version: v6.2.3
+          paths: res://test
+          project_dir: ./projects/gdunit/
+          publish-report: false
+          upload-report: false
